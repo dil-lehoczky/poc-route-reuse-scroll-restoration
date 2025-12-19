@@ -1,13 +1,14 @@
 import {
+  assertInInjectionContext,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
+  Signal,
   signal,
-  TemplateRef,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -37,26 +38,32 @@ export class Index {
 
     this.items.set(items);
 
-    let scrollPos = 0;
-    const router = inject(Router);
-    const url = router.url;
-
-    router.events
-      .pipe(
-        filter((event) => event instanceof NavigationStart),
-        filter((event) => event.url !== url)
-      )
-      .subscribe(() => {
-        scrollPos = this.scrollContainer().nativeElement.scrollTop;
-      });
-
-    router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        filter((event) => event.url === url)
-      )
-      .subscribe(() => {
-        this.scrollContainer().nativeElement.scrollTo({ top: scrollPos });
-      });
+    restoreScrollPosition(this.scrollContainer);
   }
+}
+
+function restoreScrollPosition(elementRef: Signal<ElementRef<HTMLElement>>) {
+  assertInInjectionContext(restoreScrollPosition);
+
+  let scrollPos = 0;
+  const router = inject(Router);
+  const url = router.url;
+
+  router.events
+    .pipe(
+      filter((event) => event instanceof NavigationStart),
+      filter((event) => event.url !== url)
+    )
+    .subscribe(() => {
+      scrollPos = elementRef().nativeElement.scrollTop;
+    });
+
+  router.events
+    .pipe(
+      filter((event) => event instanceof NavigationEnd),
+      filter((event) => event.url === url)
+    )
+    .subscribe(() => {
+      elementRef().nativeElement.scrollTo({ top: scrollPos });
+    });
 }
