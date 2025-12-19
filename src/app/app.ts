@@ -1,16 +1,31 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   template: `
-    <h1>Welcome to {{ title() }}!</h1>
-
+    <nav>
+      <a routerLink="/">Index</a>
+      <a routerLink="/about">About</a>
+    </nav>
     <router-outlet />
   `,
-  styles: [],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+
+      nav {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        position: sticky;
+        top: 0;
+        background-color: white;
+      }
+    `,
+  ],
 })
-export class App {
-  protected readonly title = signal('poc-route-reuse-scroll-restoration');
-}
+export class App {}
